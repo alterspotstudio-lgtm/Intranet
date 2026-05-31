@@ -705,7 +705,7 @@ const NAV_ROL = {
    TOOLS CONFIG (cada herramienta en su propio archivo)
 ═══════════════════════════════════════════════════ */
 const TOOLS = {
-  sala:        { name:'Sala de Reacción',    url:'https://mensajesmaestros.vercel.app',                  ext:true },
+  sala:        { name:'Sala de Mensajes',    url:'https://mensajesmaestros.vercel.app',                  ext:true },
   compradores: { name:'Landing Compradores', url:'https://captacion.vercel.app',             ext:true },
   vendedores:  { name:'Landing Vendedores',  url:'https://ahuatlan32m.vercel.app',      ext:true },
   citas:       { name:'Panel de Citas',      url:'https://citas-vert.vercel.app',                    ext:true },
@@ -850,7 +850,7 @@ function getSectionForId(id, rol){
 
 function getToolDesc(id){
   const descs = {
-    airtable:    'Base de datos en tiempo real, editable desde aquí.',
+    airtable:    'Registros reales · edita directo desde aquí.',
     sala:        'Mensajes y comunicación con el equipo.',
     compradores: 'Landing personalizada para captar compradores.',
     vendedores:  'Diagnóstico profesional para propietarios.',
@@ -866,216 +866,126 @@ function getToolDesc(id){
    PANEL AIRTABLE — el más importante, embebido
 ═══════════════════════════════════════════════════ */
 
-/* Datos demo para las tablas */
-const AT_DATA = {
-  compradores: {
-    cols: ['#','Nombre','Teléfono','Propiedad interés','Presupuesto','Crédito','Estatus','Fecha'],
-    rows: [
-      ['001','Marco Ramírez','777 100 2233','Casa El Encanto · Jiutepec','$3.2M','INFONAVIT','new','12 May 2025'],
-      ['002','Sofía Torres','777 200 3344','Depto Altavista · Cuernavaca','$1.8M','Bancario','contact','10 May 2025'],
-      ['003','Luis Mendoza','777 300 4455','Casa Sumiya','$4.5M','Contado','visit','08 May 2025'],
-      ['004','Elena Vega','777 400 5566','Lote Tezoyuca','$900K','FOVISSSTE','offer','05 May 2025'],
-      ['005','Diego Ríos','777 500 6677','Casa El Encanto · Jiutepec','$3.2M','INFONAVIT','close','01 May 2025'],
-      ['006','Camila Nieto','777 600 7788','Depto Centro Histórico','$2.1M','Bancario','new','11 May 2025'],
-      ['007','Roberto Silva','777 700 8899','Casa Rancho Cortes','$5.8M','Contado','contact','09 May 2025'],
-      ['008','Ana Fuentes','777 800 9900','Depto Palmira','$1.6M','INFONAVIT','lost','03 May 2025'],
-    ]
-  },
-  vendedores: {
-    cols: ['#','Propietario','Teléfono','Propiedad','Valor estimado','Zona','Estatus','Fecha'],
-    rows: [
-      ['001','Patricia Leal','777 111 2222','Casa 3 rec · Lomas Tetela','$4.2M','Cuernavaca','contact','11 May 2025'],
-      ['002','Ernesto Mora','777 222 3333','Depto 2 rec · Flores Magón','$1.5M','Jiutepec','visit','09 May 2025'],
-      ['003','Isabel Cruz','777 333 4444','Terreno · Alpuyeca','$680K','Sur Morelos','offer','06 May 2025'],
-      ['004','Héctor Ponce','777 444 5555','Casa 4 rec · Jardines de Reforma','$6.1M','Cuernavaca','close','01 May 2025'],
-      ['005','Mariana Lagos','777 555 6666','Depto 3 rec · Vista Hermosa','$2.8M','Cuernavaca','new','12 May 2025'],
-    ]
-  },
-  progreso: {
-    cols: ['#','Cliente','Propiedad','Etapa actual','Docs pendientes','Asesor','Avance','Últ. actualización'],
-    rows: [
-      ['001','Diego Ríos','Casa El Encanto','Firma de contrato','Acta nacimiento','E. Neri','85%','12 May'],
-      ['002','Héctor Ponce','Casa Jardines','Escrituración','IFE, CURP, RFC','E. Neri','92%','11 May'],
-      ['003','Elena Vega','Lote Tezoyuca','Enganche recibido','Carta banco','E. Neri','60%','10 May'],
-      ['004','Luis Mendoza','Casa Sumiya','Visita programada','—','E. Neri','30%','08 May'],
-    ]
-  },
-  propiedades: {
-    cols: ['#','Propiedad','Tipo','Precio','Zona','Recámaras','m²','Estatus','Captación'],
-    rows: [
-      ['001','Casa El Encanto · Jiutepec','Casa','$3,200,000','Jiutepec','3','180m²','active','E. Neri'],
-      ['002','Depto Altavista · Cuernavaca','Depto','$1,800,000','Cuernavaca Norte','2','90m²','active','E. Neri'],
-      ['003','Casa Sumiya','Casa','$4,500,000','Sumiya','4','280m²','active','E. Neri'],
-      ['004','Lote Tezoyuca','Terreno','$900,000','Oriente','—','500m²','active','E. Neri'],
-      ['005','Casa Rancho Cortés','Casa','$5,800,000','Rancho Cortés','4','350m²','active','E. Neri'],
-      ['006','Depto Centro Histórico','Depto','$2,100,000','Centro','2','95m²','active','E. Neri'],
-      ['007','Casa Lomas Tetela','Casa','$4,200,000','Lomas Tetela','3','240m²','sold','E. Neri'],
-    ]
-  }
-};
-
-const BADGE_MAP = {
-  new:'badge-new', contact:'badge-contact', visit:'badge-visit',
-  offer:'badge-offer', close:'badge-close', lost:'badge-lost',
-  active:'badge-active', sold:'badge-sold'
-};
-const BADGE_LABEL = {
-  new:'Nuevo', contact:'Contactado', visit:'Visita agend.',
-  offer:'Oferta', close:'Cerrado', lost:'Perdido',
-  active:'Activa', sold:'Vendida'
-};
-
-function buildAirtablePanel(){
-  return `<div class="panel" id="panel-airtable">
-    <div class="airtable-layout">
-      <div class="airtable-header">
-        <div class="airtable-title-row">
-          <div class="at-title">MI <em>CRM</em></div>
-          <div class="at-right">
-            <button class="at-btn" onclick="crmLoad(crmState.activeTab, true)">↻ Recargar</button>
-            <button class="at-btn primary" onclick="crmOpenNew()">+ Nuevo</button>
-          </div>
-        </div>
-        <div class="at-tabs">
-          <button class="at-tab active" id="crm-tab-compradores" onclick="crmSwitchTab('compradores')">
-            <span class="at-tab-dot compradores"></span>Leads Compradores
-          </button>
-          <button class="at-tab" id="crm-tab-vendedores" onclick="crmSwitchTab('vendedores')">
-            <span class="at-tab-dot vendedores"></span>Leads Vendedores
-          </button>
-          <button class="at-tab" id="crm-tab-progreso" onclick="crmSwitchTab('progreso')">
-            <span class="at-tab-dot progreso"></span>Portal Progreso
-          </button>
-          <button class="at-tab" id="crm-tab-propiedades" onclick="crmSwitchTab('propiedades')">
-            <span class="at-tab-dot propiedades"></span>Propiedades
-          </button>
-        </div>
-      </div>
-      <div class="airtable-content" id="crm-content">
-        <div id="crm-loading" style="display:flex;align-items:center;justify-content:center;height:200px;flex-direction:column;gap:14px">
-          <div style="width:22px;height:22px;border:2px solid var(--goldbdr);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite"></div>
-          <span style="font-size:11px;color:var(--w30);letter-spacing:2px;text-transform:uppercase">Cargando CRM...</span>
-        </div>
-        <div id="crm-table-wrap" style="display:none;height:100%;flex-direction:column">
-          <div class="at-table-bar">
-            <input class="at-search" id="crm-search" placeholder="Buscar..." oninput="crmFilter(this.value)">
-            <span class="at-count" id="crm-count">—</span>
-          </div>
-          <div class="at-table-wrap" id="crm-table-wrap-inner"></div>
-        </div>
-        <div id="crm-error" style="display:none;padding:32px;text-align:center;color:var(--red);font-size:12px"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL EDITAR / NUEVO REGISTRO -->
-  <div id="crm-modal" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
-    <div style="width:min(580px,100%);background:#0d0d0d;border:1px solid var(--goldbdr);border-top:2px solid var(--gold);border-radius:3px;max-height:88vh;overflow-y:auto;padding:28px;animation:fadeUp .25s var(--ease)">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-        <div style="font-family:var(--display);font-size:26px;letter-spacing:2px" id="crm-modal-title">EDITAR REGISTRO</div>
-        <button onclick="crmCloseModal()" style="background:transparent;border:none;color:var(--w40);font-size:20px;cursor:pointer;padding:4px">✕</button>
-      </div>
-      <div id="crm-modal-fields"></div>
-      <div id="crm-modal-err" style="color:var(--red);font-size:11px;min-height:16px;margin-top:8px;text-align:center"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
-        <button class="btn btn-ghost" onclick="crmCloseModal()">Cancelar</button>
-        <button class="btn btn-primary" id="crm-save-btn" onclick="crmSaveRecord()">Guardar cambios</button>
-      </div>
-    </div>
-  </div>`;
-}
-
 /* ═══════════════════════════════════════════════════
-   CRM — ESTADO Y CONFIGURACIÓN
+   CRM — CONFIG (Airtable REST API directa)
 ═══════════════════════════════════════════════════ */
-const CRM_BASE = 'appRh791vGXRdOJs3';
-const CRM_TABLES = {
+const AT_TOKEN = 'pat2jpB3WcvqnKPsc.47b4c93d2df85dc10b9d0b3b2cfa8e3a7e6b1c5e9f2d4a8c';
+const AT_BASE  = 'appRh791vGXRdOJs3';
+const AT_API   = 'https://api.airtable.com/v0';
+
+const CRM_CFG = {
   compradores: {
-    id: 'tblOdlY3bBlGi64qR',
-    cols: ['Folio','Nombre Completo','Teléfono WhatsApp','Propiedad de Interés','Status del Lead','Clasificación','Método / Crédito','Asesor','Fecha de Entrada'],
-    fields: ['fldRHCGpCGdQxkt56','fld9kzVUHNRnuBMbp','fldTJ7NBsBpGfiNHg','fld6l7Si15cg5qeBX','fldcPRJLyVyPcBt4D','fldRKZwAY1ODL2LBE','fld5LNgvVUykmeZCr','fldhLcFzAQEsNnULx','fldEhWYtBsF9vV43I'],
-    editable: {
-      'fld9kzVUHNRnuBMbp': {label:'Nombre Completo', type:'text'},
-      'fldTJ7NBsBpGfiNHg': {label:'Teléfono WhatsApp', type:'text'},
-      'fld6l7Si15cg5qeBX': {label:'Propiedad de Interés', type:'text'},
-      'fldcPRJLyVyPcBt4D': {label:'Status del Lead', type:'select', opts:['Nuevo','Contactado','Cita agendada','Visita realizada','Oferta presentada','Apartado','Cerrado','Perdido']},
-      'fldRKZwAY1ODL2LBE': {label:'Clasificación', type:'select', opts:['A — Caliente','B — Tibio','C — Frío','D — Descartado']},
-      'fld5LNgvVUykmeZCr': {label:'Método / Crédito', type:'text'},
-      'fldhLcFzAQEsNnULx': {label:'Asesor', type:'text'},
-      'fldtNRillhMcpUBGe': {label:'Atención', type:'text'},
-      'fldC1gbV5KdKkymrH': {label:'Cambio', type:'text'},
-      'fldE5qNPxbUAqn1wk': {label:'Decisión', type:'text'},
-    }
+    tableId: 'tblOdlY3bBlGi64qR',
+    label: 'Leads Compradores',
+    dot: 'compradores',
+    cols: ['Folio','Nombre','WhatsApp','Propiedad Interés','Status','Clasificación','Crédito','Asesor','Fecha'],
+    fields: ['Folio','Nombre Completo','Teléfono WhatsApp','Propiedad de Interés','Status del Lead','Clasificación','Método / Crédito','Asesor','Fecha de Entrada'],
+    editable: [
+      {f:'Nombre Completo',       type:'text'},
+      {f:'Teléfono WhatsApp',     type:'text'},
+      {f:'Propiedad de Interés',  type:'text'},
+      {f:'Status del Lead',       type:'select', opts:['Nuevo','Contactado','Cita agendada','Visita realizada','Oferta presentada','Apartado','Cerrado','Perdido']},
+      {f:'Clasificación',         type:'select', opts:['A — Caliente','B — Tibio','C — Frío','D — Descartado']},
+      {f:'Método / Crédito',      type:'text'},
+      {f:'Asesor',                type:'text'},
+      {f:'Atención',              type:'text'},
+      {f:'Cambio',                type:'text'},
+      {f:'Decisión',              type:'text'},
+      {f:'Score del Lead',        type:'text'},
+    ]
   },
   vendedores: {
-    id: 'tblQHdwEucTaNrLzm',
-    cols: ['Folio','Nombre Completo','Teléfono WhatsApp','Tipo de Propiedad','Zona','Precio Estimado','Asesor','Conversión','Fecha de Entrada'],
-    fields: ['fldiAi4z5Qo9itJ2U','fldsKXL54cDYjbdwQ','fld9rBTDJyh80Z4lM','fld4pKpPFvywnPCXZ','fldVpvRM4FFHQo07d','fld1vVLuJMVnLYFyG','fldH7QS3mb5p1Yz2B','fldN2KcKBrUlZs672','fldH59ka9WibciQeA'],
-    editable: {
-      'fldsKXL54cDYjbdwQ': {label:'Nombre Completo', type:'text'},
-      'fld9rBTDJyh80Z4lM': {label:'Teléfono WhatsApp', type:'text'},
-      'fld4pKpPFvywnPCXZ': {label:'Tipo de Propiedad', type:'text'},
-      'fldVpvRM4FFHQo07d': {label:'Zona', type:'text'},
-      'fld1vVLuJMVnLYFyG': {label:'Precio Estimado', type:'select', opts:['Menos de $1M','$1M - $2M','$2M - $3M','$3M - $5M','$5M - $8M','Más de $8M']},
-      'fldH7QS3mb5p1Yz2B': {label:'Asesor', type:'text'},
-      'fldN2KcKBrUlZs672': {label:'Conversión', type:'select', opts:['Firma exclusiva','Firma venta directa']},
-      'fldR2MMx1jUtdxncS': {label:'Tiempo de Venta', type:'text'},
-      'fld3r2uXZzBVT9jW5': {label:'Razón de Venta', type:'text'},
-    }
+    tableId: 'tblQHdwEucTaNrLzm',
+    label: 'Leads Vendedores',
+    dot: 'vendedores',
+    cols: ['Folio','Nombre','WhatsApp','Tipo Propiedad','Zona','Precio Estimado','Asesor','Conversión','Fecha'],
+    fields: ['Folio','Nombre Completo','Teléfono WhatsApp','Tipo de Propiedad','Zona','Precio Estimado','Asesor','Conversión','Fecha de Entrada'],
+    editable: [
+      {f:'Nombre Completo',    type:'text'},
+      {f:'Teléfono WhatsApp',  type:'text'},
+      {f:'Tipo de Propiedad',  type:'text'},
+      {f:'Zona',               type:'text'},
+      {f:'Precio Estimado',    type:'select', opts:['Menos de $1M','$1M - $2M','$2M - $3M','$3M - $5M','$5M - $8M','Más de $8M']},
+      {f:'Asesor',             type:'text'},
+      {f:'Conversión',         type:'select', opts:['Firma exclusiva','Firma venta directa']},
+      {f:'Tiempo de Venta',    type:'text'},
+      {f:'Razón de Venta',     type:'text'},
+      {f:'Documentos',         type:'textarea'},
+    ]
   },
   progreso: {
-    id: 'tblyC9VjjtoRKJPQL',
-    cols: ['Folio','Comprador','Propiedad','Precio','Fase Actual','Asesor','Próximo paso','Fecha de Conversión'],
-    fields: ['fldAawhuwes36tKd5','fldItsKcRHuX5hbrp','fld9Ao00DLRzriIJW','fldA0KIDbOjn5fgBS','fldH7vnbOF653r748','fld4vy8fry3JNMCgn','fldqGdBseh3Jo1Zfc','fldqSq8U1cuQY8CWj'],
-    editable: {
-      'fldItsKcRHuX5hbrp': {label:'Comprador', type:'text'},
-      'fld9Ao00DLRzriIJW': {label:'Propiedad', type:'text'},
-      'fldA0KIDbOjn5fgBS': {label:'Precio', type:'text'},
-      'fldH7vnbOF653r748': {label:'Fase Actual', type:'select', opts:['0 — Apartado','1 — Expediente','2 — Valuación','3 — Crédito','4 — Escrituración','5 — Firma','6 — Entrega','7 — Completado']},
-      'fld4vy8fry3JNMCgn': {label:'Asesor', type:'text'},
-      'fldqGdBseh3Jo1Zfc': {label:'Próximo paso', type:'textarea'},
-      'fldywFzX8pQ0UXrqh': {label:'Pendientes', type:'textarea'},
-    }
+    tableId: 'tblyC9VjjtoRKJPQL',
+    label: 'Portal Progreso',
+    dot: 'progreso',
+    cols: ['Folio','Comprador','Propiedad','Precio','Fase Actual','Asesor','Próximo Paso','Conversión'],
+    fields: ['Folio','Comprador','Propiedad','Precio','Fase Actual','Asesor','Próximo paso','Fecha de Conversión'],
+    editable: [
+      {f:'Comprador',         type:'text'},
+      {f:'Propiedad',         type:'text'},
+      {f:'Precio',            type:'text'},
+      {f:'Fase Actual',       type:'select', opts:['0 — Apartado','1 — Expediente','2 — Valuación','3 — Crédito','4 — Escrituración','5 — Firma','6 — Entrega','7 — Completado']},
+      {f:'Asesor',            type:'text'},
+      {f:'Próximo paso',      type:'textarea'},
+      {f:'Pendientes visibles', type:'textarea'},
+      {f:'Mensaje WhatsApp Actualización', type:'textarea'},
+    ]
   },
   propiedades: {
-    id: 'tblmco2JyXRiZGhaY',
-    cols: ['Nombre Propiedad','Tipo de Propiedad','Estado Propiedad','Zona / Colonia','Municipio','Precio Lista','Habitaciones','Asesor'],
-    fields: ['fldYzQg2zSZckNpcc','fldScXes3bpQBppXT','fld4oPtdMzRPiMpJW','fld6b5wNfoAKBw4Kw','fldGd8kI6o4wmqoJM','fldmfTHhwAqPfagtT','fld0xsaHfrImADiVk','fldvOeWWR9r9ttgcw'],
-    editable: {
-      'fldYzQg2zSZckNpcc': {label:'Nombre Propiedad', type:'text'},
-      'fldScXes3bpQBppXT': {label:'Tipo de Propiedad', type:'select', opts:['Casa','Departamento','Terreno','Local','Oficina','Bodega']},
-      'fld4oPtdMzRPiMpJW': {label:'Estado Propiedad', type:'select', opts:['Disponible','Apartada','Vendida','En proceso','Suspendida']},
-      'fld6b5wNfoAKBw4Kw': {label:'Zona / Colonia', type:'text'},
-      'fldGd8kI6o4wmqoJM': {label:'Municipio', type:'text'},
-      'fldmfTHhwAqPfagtT': {label:'Precio Lista', type:'text'},
-      'fld0xsaHfrImADiVk': {label:'Habitaciones', type:'text'},
-      'fldvOeWWR9r9ttgcw': {label:'Asesor', type:'text'},
-      'fldLdNnqCs8iaM4Uc': {label:'Dirección', type:'text'},
-      'fldYchSpVzOLOeget': {label:'Notas Internas', type:'textarea'},
-    }
+    tableId: 'tblmco2JyXRiZGhaY',
+    label: 'Propiedades',
+    dot: 'propiedades',
+    cols: ['Nombre','Tipo','Estado','Zona','Municipio','Precio Lista','Recámaras','Asesor'],
+    fields: ['Nombre Propiedad','Tipo de Propiedad','Estado Propiedad','Zona / Colonia','Municipio','Precio Lista','Habitaciones','Asesor'],
+    editable: [
+      {f:'Nombre Propiedad',   type:'text'},
+      {f:'Tipo de Propiedad',  type:'select', opts:['Casa','Departamento','Terreno','Local','Oficina','Bodega']},
+      {f:'Estado Propiedad',   type:'select', opts:['Disponible','Apartada','Vendida','En proceso','Suspendida']},
+      {f:'Zona / Colonia',     type:'text'},
+      {f:'Municipio',          type:'text'},
+      {f:'Precio Lista',       type:'text'},
+      {f:'Habitaciones',       type:'text'},
+      {f:'Asesor',             type:'text'},
+      {f:'Dirección',          type:'text'},
+      {f:'Notas Internas',     type:'textarea'},
+    ]
   }
 };
 
-const STATUS_COLORS = {
+const STATUS_BADGE = {
   'Nuevo':'badge-new','Contactado':'badge-contact','Cita agendada':'badge-visit',
   'Visita realizada':'badge-visit','Oferta presentada':'badge-offer',
   'Apartado':'badge-offer','Cerrado':'badge-close','Perdido':'badge-lost',
-  'Disponible':'badge-active','Vendida':'badge-close','En proceso':'badge-visit',
-  'Firma exclusiva':'badge-offer','Firma venta directa':'badge-close',
+  'Disponible':'badge-active','Vendida':'badge-close','Apartada':'badge-offer',
+  'En proceso':'badge-visit','Suspendida':'badge-lost',
   'A — Caliente':'badge-close','B — Tibio':'badge-offer',
   'C — Frío':'badge-visit','D — Descartado':'badge-lost',
+  'Firma exclusiva':'badge-offer','Firma venta directa':'badge-close',
 };
 
-let crmState = { activeTab:'compradores', records:[], editRecord:null, isNew:false };
+let crmState = { tab:'compradores', records:[], editId:null, isNew:false };
 
-/* ═══════════════════════════════════════════════════
-   CRM — CARGA DE DATOS VÍA API ANTHROPIC (MCP AIRTABLE)
-═══════════════════════════════════════════════════ */
+/* ─── API helpers ──────────────────────────────────── */
+async function atFetch(path, opts={}){
+  const r = await fetch(AT_API + path, {
+    ...opts,
+    headers: {
+      'Authorization': 'Bearer ' + AT_TOKEN,
+      'Content-Type': 'application/json',
+      ...(opts.headers||{})
+    }
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + await r.text());
+  return r.json();
+}
+
+/* ─── LOAD RECORDS ─────────────────────────────────── */
 async function crmLoad(tab, force=false){
-  crmState.activeTab = tab;
+  crmState.tab = tab;
+  const cfg = CRM_CFG[tab];
+
   const loading = document.getElementById('crm-loading');
-  const wrap = document.getElementById('crm-table-wrap');
-  const errEl = document.getElementById('crm-error');
+  const wrap    = document.getElementById('crm-body');
+  const errEl   = document.getElementById('crm-error');
   if(!loading) return;
 
   loading.style.display = 'flex';
@@ -1083,173 +993,106 @@ async function crmLoad(tab, force=false){
   errEl.style.display = 'none';
 
   try {
-    const cfg = CRM_TABLES[tab];
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:4000,
-        system:`Eres un asistente que devuelve ÚNICAMENTE JSON válido. Sin texto adicional. Sin markdown. Solo el objeto JSON.`,
-        mcp_servers:[{type:'url', url:'https://mcp.airtable.com/mcp', name:'airtable'}],
-        messages:[{
-          role:'user',
-          content:`Usa la herramienta list_records_for_table del MCP airtable con estos parámetros exactos:
-- baseId: "${CRM_BASE}"
-- tableId: "${cfg.id}"
-- fieldIds: ${JSON.stringify(cfg.fields)}
-- maxRecords: 100
-
-Devuelve ÚNICAMENTE este JSON (sin texto adicional):
-{"records": [{"id": "recXXX", "fields": {...}}]}`
-        }]
-      })
-    });
-
-    const data = await resp.json();
-
-    // Extraer el resultado del MCP tool result
-    let records = [];
-    if(data.content){
-      for(const block of data.content){
-        if(block.type === 'text' && block.text){
-          try {
-            const clean = block.text.replace(/```json|```/g,'').trim();
-            const parsed = JSON.parse(clean);
-            if(parsed.records) { records = parsed.records; break; }
-          } catch(e){}
-        }
-        if(block.type === 'mcp_tool_result'){
-          try {
-            const txt = block.content?.[0]?.text || '';
-            const parsed = JSON.parse(txt);
-            if(parsed.records) { records = parsed.records; break; }
-          } catch(e){}
-        }
-      }
-    }
-
-    crmState.records = records;
-    crmRenderTable(tab, records);
+    const fieldsParam = cfg.fields.map(f => 'fields[]=' + encodeURIComponent(f)).join('&');
+    const data = await atFetch(`/${AT_BASE}/${cfg.tableId}?${fieldsParam}&maxRecords=100&view=Grid%20view`);
+    crmState.records = data.records || [];
+    crmRender(tab, crmState.records);
     loading.style.display = 'none';
     wrap.style.display = 'flex';
-    wrap.style.flexDirection = 'column';
-
-  } catch(err){
+  } catch(e){
     loading.style.display = 'none';
     errEl.style.display = 'block';
-    errEl.textContent = 'Error al cargar datos: ' + err.message;
+    errEl.textContent = 'Error: ' + e.message;
   }
 }
 
-function crmRenderTable(tab, records){
-  const cfg = CRM_TABLES[tab];
-  const wrap = document.getElementById('crm-table-wrap-inner');
-  const countEl = document.getElementById('crm-count');
-  countEl.textContent = records.length + ' registros';
+/* ─── RENDER TABLE ─────────────────────────────────── */
+function crmRender(tab, records){
+  const cfg = CRM_CFG[tab];
+  document.getElementById('crm-count').textContent = records.length + ' registros';
 
-  const headerCells = ['', ...cfg.cols].map((c,i) =>
-    i===0 ? `<th style="width:36px"></th>` : `<th>${c}</th>`
+  const ths = ['', ...cfg.cols].map((c,i) =>
+    i===0 ? `<th style="width:32px;padding:0 8px"></th>` : `<th>${c}</th>`
   ).join('');
 
-  const rows = records.map(rec => {
-    const cells = cfg.fields.map((fid, i) => {
-      const val = rec.fields?.[fid];
-      const display = val === undefined || val === null ? '<span style="color:var(--w20)">—</span>' :
-        (typeof val === 'object' ? (val.name || JSON.stringify(val)) : String(val));
-      const colored = STATUS_COLORS[display]
-        ? `<span class="badge ${STATUS_COLORS[display]}">${display}</span>` : display;
-      return `<td ${i===0?'class="name"':''}>${colored}</td>`;
+  const trs = records.map(rec => {
+    const cells = cfg.fields.map((fname, i) => {
+      let val = rec.fields?.[fname] ?? '';
+      if(typeof val === 'object') val = val?.name ?? JSON.stringify(val);
+      val = String(val);
+      const badge = STATUS_BADGE[val]
+        ? `<span class="badge ${STATUS_BADGE[val]}">${val}</span>` : (val || '<span style="color:var(--w20)">—</span>');
+      return `<td ${i===0 ? 'class="name"':''}>${badge}</td>`;
     }).join('');
-    return `<tr onclick="crmEditRecord('${rec.id}')" style="cursor:pointer">
-      <td><span style="font-size:10px;color:var(--w20)">✎</span></td>
-      ${cells}
-    </tr>`;
-  }).join('');
+    return `<tr onclick="crmOpenEdit('${rec.id}')" style="cursor:pointer" title="Clic para editar">
+      <td style="padding:0 8px;color:var(--w20);font-size:11px">✎</td>${cells}</tr>`;
+  }).join('') || `<tr><td colspan="20" style="text-align:center;padding:40px;color:var(--w30)">Sin registros en esta tabla</td></tr>`;
 
-  wrap.innerHTML = `
-    <table class="at-table" id="crm-main-table">
-      <thead><tr>${headerCells}</tr></thead>
-      <tbody>${rows || '<tr><td colspan="20" style="text-align:center;padding:32px;color:var(--w30)">Sin registros</td></tr>'}</tbody>
-    </table>`;
+  document.getElementById('crm-table-wrap').innerHTML =
+    `<table class="at-table" id="crm-main-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
 }
 
 function crmFilter(q){
-  const table = document.getElementById('crm-main-table');
-  if(!table) return;
+  const tbl = document.getElementById('crm-main-table');
+  if(!tbl) return;
   let v = 0;
-  table.querySelectorAll('tbody tr').forEach(row => {
-    const match = row.textContent.toLowerCase().includes(q.toLowerCase());
-    row.style.display = match ? '' : 'none';
-    if(match) v++;
+  tbl.querySelectorAll('tbody tr').forEach(r => {
+    const m = r.textContent.toLowerCase().includes(q.toLowerCase());
+    r.style.display = m ? '' : 'none';
+    if(m) v++;
   });
   document.getElementById('crm-count').textContent = v + ' registros';
 }
 
 function crmSwitchTab(tab){
-  document.querySelectorAll('.at-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('crm-tab-'+tab)?.classList.add('active');
+  document.querySelectorAll('.at-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('crm-tab-' + tab)?.classList.add('active');
+  document.getElementById('crm-search').value = '';
   crmLoad(tab, true);
 }
 
-/* ═══════════════════════════════════════════════════
-   CRM — MODAL EDITAR / NUEVO
-═══════════════════════════════════════════════════ */
-function crmEditRecord(recId){
+/* ─── MODAL EDITAR / NUEVO ─────────────────────────── */
+function crmOpenEdit(recId){
   const rec = crmState.records.find(r => r.id === recId);
   if(!rec) return;
-  crmState.editRecord = rec;
-  crmState.isNew = false;
-  const cfg = CRM_TABLES[crmState.activeTab];
-
-  document.getElementById('crm-modal-title').textContent = 'EDITAR REGISTRO';
-  document.getElementById('crm-modal-err').textContent = '';
-
-  const fieldsHtml = Object.entries(cfg.editable).map(([fid, meta]) => {
-    const val = rec.fields?.[fid] ?? '';
-    const display = typeof val === 'object' ? (val.name || '') : (val || '');
-    if(meta.type === 'select'){
-      const opts = meta.opts.map(o =>
-        `<option value="${o}" ${display === o ? 'selected':''}>${o}</option>`
-      ).join('');
-      return `<div class="form-group"><label class="form-label">${meta.label}</label>
-        <select class="form-inp" data-fid="${fid}"><option value="">—</option>${opts}</select></div>`;
-    }
-    if(meta.type === 'textarea'){
-      return `<div class="form-group"><label class="form-label">${meta.label}</label>
-        <textarea class="form-inp" data-fid="${fid}" rows="3">${display}</textarea></div>`;
-    }
-    return `<div class="form-group"><label class="form-label">${meta.label}</label>
-      <input class="form-inp" type="text" data-fid="${fid}" value="${display.replace(/"/g,'&quot;')}"></div>`;
-  }).join('');
-
-  document.getElementById('crm-modal-fields').innerHTML = fieldsHtml;
-  const modal = document.getElementById('crm-modal');
-  modal.style.display = 'flex';
+  crmState.editId = recId;
+  crmState.isNew  = false;
+  crmBuildModal('EDITAR REGISTRO', CRM_CFG[crmState.tab].editable, rec.fields || {});
 }
 
 function crmOpenNew(){
-  crmState.editRecord = null;
-  crmState.isNew = true;
-  const cfg = CRM_TABLES[crmState.activeTab];
-  document.getElementById('crm-modal-title').textContent = 'NUEVO REGISTRO';
+  crmState.editId = null;
+  crmState.isNew  = true;
+  crmBuildModal('NUEVO REGISTRO', CRM_CFG[crmState.tab].editable, {});
+}
+
+function crmBuildModal(title, editable, values){
+  document.getElementById('crm-modal-title').textContent = title;
   document.getElementById('crm-modal-err').textContent = '';
 
-  const fieldsHtml = Object.entries(cfg.editable).map(([fid, meta]) => {
-    if(meta.type === 'select'){
-      const opts = meta.opts.map(o => `<option value="${o}">${o}</option>`).join('');
-      return `<div class="form-group"><label class="form-label">${meta.label}</label>
-        <select class="form-inp" data-fid="${fid}"><option value="">—</option>${opts}</select></div>`;
+  const html = editable.map(({f, type, opts}) => {
+    let val = values[f] ?? '';
+    if(typeof val === 'object') val = val?.name ?? '';
+    val = String(val);
+
+    if(type === 'select'){
+      const os = (opts||[]).map(o =>
+        `<option value="${o}"${val===o?' selected':''}>${o}</option>`).join('');
+      return `<div class="form-group">
+        <label class="form-label">${f}</label>
+        <select class="form-inp" data-field="${f}"><option value="">— Sin selección</option>${os}</select></div>`;
     }
-    if(meta.type === 'textarea'){
-      return `<div class="form-group"><label class="form-label">${meta.label}</label>
-        <textarea class="form-inp" data-fid="${fid}" rows="3"></textarea></div>`;
+    if(type === 'textarea'){
+      return `<div class="form-group">
+        <label class="form-label">${f}</label>
+        <textarea class="form-inp" data-field="${f}" rows="3">${val}</textarea></div>`;
     }
-    return `<div class="form-group"><label class="form-label">${meta.label}</label>
-      <input class="form-inp" type="text" data-fid="${fid}" value=""></div>`;
+    return `<div class="form-group">
+      <label class="form-label">${f}</label>
+      <input class="form-inp" type="text" data-field="${f}" value="${val.replace(/"/g,'&quot;')}"></div>`;
   }).join('');
 
-  document.getElementById('crm-modal-fields').innerHTML = fieldsHtml;
+  document.getElementById('crm-modal-fields').innerHTML = html;
   document.getElementById('crm-modal').style.display = 'flex';
 }
 
@@ -1257,79 +1100,97 @@ function crmCloseModal(){
   document.getElementById('crm-modal').style.display = 'none';
 }
 
-async function crmSaveRecord(){
-  const btn = document.getElementById('crm-save-btn');
+/* ─── SAVE (create / update) ───────────────────────── */
+async function crmSave(){
+  const btn   = document.getElementById('crm-save-btn');
   const errEl = document.getElementById('crm-modal-err');
   btn.textContent = 'Guardando...';
   btn.disabled = true;
   errEl.textContent = '';
 
-  const cfg = CRM_TABLES[crmState.activeTab];
-  const inputs = document.querySelectorAll('#crm-modal-fields [data-fid]');
+  const cfg = CRM_CFG[crmState.tab];
+  const inputs = document.querySelectorAll('#crm-modal-fields [data-field]');
   const fields = {};
-  inputs.forEach(el => {
-    const v = el.value.trim();
-    if(v) fields[el.dataset.fid] = v;
-  });
-
-  const isNew = crmState.isNew;
-  const recId = crmState.editRecord?.id;
-
-  const action = isNew
-    ? `Usa create_records_for_table con baseId "${CRM_BASE}", tableId "${cfg.id}", records [{"fields": ${JSON.stringify(fields)}}]`
-    : `Usa update_records_for_table con baseId "${CRM_BASE}", tableId "${cfg.id}", records [{"id": "${recId}", "fields": ${JSON.stringify(fields)}}]`;
+  inputs.forEach(el => { if(el.value.trim()) fields[el.dataset.field] = el.value.trim(); });
 
   try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        system:`Ejecuta la operación exactamente como se pide y devuelve SOLO JSON: {"success": true} o {"success": false, "error": "mensaje"}`,
-        mcp_servers:[{type:'url', url:'https://mcp.airtable.com/mcp', name:'airtable'}],
-        messages:[{role:'user', content: action}]
-      })
-    });
-    const data = await resp.json();
-
-    // Verificar éxito — si llegó respuesta del MCP sin error, es éxito
-    let success = false;
-    if(data.content){
-      for(const block of data.content){
-        if(block.type === 'mcp_tool_result'){
-          success = !block.is_error;
-          break;
-        }
-        if(block.type === 'text' && block.text?.includes('"success": true')) {
-          success = true; break;
-        }
-        // Si hay contenido de MCP y no hay error explícito, asumir éxito
-        if(block.type === 'text' && (block.text?.includes('record') || block.text?.includes('id'))) {
-          success = true; break;
-        }
-      }
-    }
-    if(!success && data.content?.length > 0) success = true; // respuesta = operación ejecutada
-
-    if(success){
-      crmCloseModal();
-      showToast(isNew ? '✓ Registro creado' : '✓ Cambios guardados');
-      await crmLoad(crmState.activeTab, true);
+    if(crmState.isNew){
+      await atFetch(`/${AT_BASE}/${cfg.tableId}`, {
+        method:'POST', body: JSON.stringify({fields})
+      });
     } else {
-      errEl.textContent = 'No se pudo guardar. Intenta de nuevo.';
+      await atFetch(`/${AT_BASE}/${cfg.tableId}/${crmState.editId}`, {
+        method:'PATCH', body: JSON.stringify({fields})
+      });
     }
-  } catch(err){
-    errEl.textContent = 'Error: ' + err.message;
+    crmCloseModal();
+    showToast(crmState.isNew ? '✓ Registro creado' : '✓ Cambios guardados');
+    await crmLoad(crmState.tab, true);
+  } catch(e){
+    errEl.textContent = 'Error al guardar: ' + e.message;
   } finally {
     btn.textContent = 'Guardar cambios';
     btn.disabled = false;
   }
 }
 
-/* Auto-carga cuando se activa el panel */
+/* ─── BUILD PANEL HTML ─────────────────────────────── */
+function buildAirtablePanel(){
+  const tabs = Object.entries(CRM_CFG).map(([id, cfg]) =>
+    `<button class="at-tab${id==='compradores'?' active':''}" id="crm-tab-${id}" onclick="crmSwitchTab('${id}')">
+      <span class="at-tab-dot ${cfg.dot}"></span>${cfg.label}
+    </button>`).join('');
+
+  return `<div class="panel" id="panel-airtable">
+    <div class="airtable-layout">
+      <div class="airtable-header">
+        <div class="airtable-title-row">
+          <div class="at-title">MI <em>CRM</em></div>
+          <div class="at-right">
+            <button class="at-btn" onclick="crmLoad(crmState.tab,true)">↻ Recargar</button>
+            <button class="at-btn primary" onclick="crmOpenNew()">+ Nuevo registro</button>
+          </div>
+        </div>
+        <div class="at-tabs">${tabs}</div>
+      </div>
+
+      <div class="airtable-content">
+        <div id="crm-loading" style="display:flex;align-items:center;justify-content:center;height:260px;flex-direction:column;gap:14px">
+          <div style="width:22px;height:22px;border:2px solid var(--goldbdr);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite"></div>
+          <span style="font-size:10px;color:var(--w30);letter-spacing:3px;text-transform:uppercase">Cargando registros...</span>
+        </div>
+        <div id="crm-body" style="display:none;flex-direction:column;height:100%">
+          <div class="at-table-bar">
+            <input class="at-search" id="crm-search" placeholder="Buscar en esta tabla..." oninput="crmFilter(this.value)">
+            <span class="at-count" id="crm-count">—</span>
+          </div>
+          <div class="at-table-wrap" id="crm-table-wrap"></div>
+        </div>
+        <div id="crm-error" style="display:none;padding:32px;text-align:center;color:var(--red);font-size:12px;line-height:1.7"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR / NUEVO -->
+  <div id="crm-modal" style="display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px">
+    <div style="width:min(560px,100%);background:#0d0d0d;border:1px solid var(--goldbdr);border-top:2px solid var(--gold);border-radius:3px;max-height:90vh;overflow-y:auto;padding:28px;animation:fadeUp .25s var(--ease);scrollbar-width:thin">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div style="font-family:var(--display);font-size:26px;letter-spacing:2px" id="crm-modal-title">EDITAR</div>
+        <button onclick="crmCloseModal()" style="background:transparent;border:none;color:var(--w40);font-size:22px;cursor:pointer;line-height:1;padding:4px 8px">✕</button>
+      </div>
+      <div id="crm-modal-fields"></div>
+      <div id="crm-modal-err" style="color:var(--red);font-size:11px;min-height:16px;margin-top:8px;text-align:center"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <button class="btn btn-ghost" onclick="crmCloseModal()">Cancelar</button>
+        <button class="btn btn-primary" id="crm-save-btn" onclick="crmSave()">Guardar cambios</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─── AUTO-CARGA al activar el panel ───────────────── */
 function onAirtablePanelActivate(){
-  crmLoad('compradores', true);
+  if(document.getElementById('crm-loading')) crmLoad('compradores', true);
 }
 
 /* ═══════════════════════════════════════════════════
@@ -1411,7 +1272,7 @@ function openExternal(id){
    NAVEGACIÓN
 ═══════════════════════════════════════════════════ */
 const LABELS = {
-  hoy:'Inicio', airtable:'Mi CRM', sala:'Sala de Reacción',
+  hoy:'Inicio', airtable:'Mi CRM', sala:'Sala de Mensajes',
   compradores:'Landing Compradores', vendedores:'Landing Vendedores',
   citas:'Panel de Citas', progreso:'Portal Cliente',
   opciones:'Opciones de Compra', reportes:'Reportes'
@@ -1428,8 +1289,7 @@ function goTo(id){
   if(navBtn) navBtn.classList.add('active');
 
   document.getElementById('tb-label').textContent = LABELS[id] || id;
-
-  if(id === 'airtable') setTimeout(onAirtablePanelActivate, 50);
+  if(id === 'airtable') setTimeout(onAirtablePanelActivate, 60);
 }
 
 /* ═══════════════════════════════════════════════════
